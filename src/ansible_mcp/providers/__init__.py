@@ -6,13 +6,16 @@ from .base import (
     ProviderError,
     ProviderPlugin,
     ProviderRegistry,
+    endpoint_origin,
 )
 from .manager import ConfiguredProvider, PluginType, Providers
+from .opennebula import OpenNebulaProvider
 from .static import StaticProvider
 
 __all__ = [
     "ENTRY_POINT_GROUP",
     "ConfiguredProvider",
+    "OpenNebulaProvider",
     "PluginType",
     "ProviderConfigError",
     "ProviderError",
@@ -20,4 +23,5 @@ __all__ = [
     "ProviderRegistry",
     "Providers",
     "StaticProvider",
+    "endpoint_origin",
 ]

@@ -27,6 +27,7 @@ it is small, and each "no" below is load-bearing.
 | [0014](0014-check-mode-is-a-mode-not-a-judgement.md) | Dry run and syntax check are executor modes, not judgement | Accepted | 2026-09-12 |
 | [0015](0015-rest-is-resources-and-the-method-is-the-intent.md) | REST is shaped by resources, and the method is the statement of intent | Accepted | 2026-09-13 |
 | [0016](0016-isolation-is-an-installation-choice.md) | Isolation is an installation choice, and a run cannot opt out of it | Accepted | 2026-09-13 |
+| [0017](0017-provider-endpoints-are-allowed.md) | A provider talks only to endpoints the installation allows | Accepted | 2026-12-02 |
 
 Records 0002 to 0008 state decisions taken in the concept and the roadmap before
 any of the target code existed; 0009 describes what the repository already does.
@@ -37,3 +38,6 @@ before verification existed.
 ADR-0013 and ADR-0014 came out of measurement rather than design: the eval
 harness showed a model failing three of four multi-step jobs on argument shape
 alone, and failing the "check the syntax" scenario because no such tool existed.
+
+ADR-0017 came with the first provider that opens a network connection. It is
+to reach what ADR-0011 is to reading files.

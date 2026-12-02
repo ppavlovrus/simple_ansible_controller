@@ -33,18 +33,27 @@ def register(server: MCPServer, services: Services) -> None:
         Configuring the same name again replaces it.
 
         Credentials do not belong in the configuration: name the environment
-        variable they are read from instead, for example token_env='YC_TOKEN'.
+        variable they are read from instead, for example token_env='ONE_SESSION'.
         A value that looks like a credential is refused.
 
         Args:
             name: how runs will refer to this provider.
-            plugin_type: which plugin to use. "static" is built in and covers a
-                fixed inventory, whether written inline or read from a file;
+            plugin_type: which plugin to use. Two are built in: "static" for a
+                fixed inventory, whether written inline or read from a file, and
+                "opennebula" for the running VMs of an OpenNebula cloud;
                 list_providers reports any others this installation has. Do not
                 invent a type: an unknown one is refused.
             config: the plugin's configuration. For "static", either
                 {"inventory": "<inventory text>"} or
-                {"inventory_file": "/path/to/hosts"}.
+                {"inventory_file": "/path/to/hosts"}. For "opennebula",
+                {"endpoint": "https://cloud.example:2633/RPC2",
+                "token_env": "ONE_SESSION", "name_prefix": "stand-"}: token_env
+                names the variable holding the session, 'user:password' or a
+                login token, and name_prefix is optional and keeps only the VMs
+                whose names start with it. The endpoint must be one the operator
+                allowed for this server. A refusal here names the setting to
+                change, which only the operator can: do not retry the same call,
+                and do not swap in an inline inventory, unless the user asks.
 
         Returns:
             A JSON object describing the stored provider.
@@ -58,7 +67,9 @@ def register(server: MCPServer, services: Services) -> None:
 
         Each configured provider says whether it currently works: a provider whose
         inventory file has moved or whose credentials are missing is listed with
-        the problem, rather than silently failing when a run needs it.
+        the problem, rather than silently failing when a run needs it. For a
+        cloud provider this means configured correctly; whether the cloud accepts
+        the session is learned from get_inventory.
 
         Returns:
             A JSON object with the configured providers and the installed plugin

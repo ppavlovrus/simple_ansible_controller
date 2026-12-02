@@ -19,6 +19,7 @@ with a single volume.
 | `ANSIBLE_MCP_RUN_TIMEOUT_SECONDS` | none | How long one run may take before it is cancelled and failed |
 | `ANSIBLE_MCP_KEEP_ARTIFACTS_DAYS` | none | How long a finished run's artifacts are kept; unset keeps them forever |
 | `ANSIBLE_MCP_EXTRA_INVENTORY_DIRS` | none | Extra directories a provider may read inventory files from |
+| `ANSIBLE_MCP_PROVIDER_ENDPOINTS` | none | Origins a cloud provider may talk to, as a JSON list; empty allows none |
 | `ANSIBLE_MCP_ISOLATION` | `false` | Run every playbook in a container instead of on this host |
 | `ANSIBLE_MCP_CONTAINER_RUNTIME` | `podman` | What launches it; `docker` works and costs more (below) |
 | `ANSIBLE_MCP_EXECUTION_IMAGE` | none | The image runs happen in. Required when isolation is on |
@@ -105,14 +106,34 @@ have it handed back (ADR-0011).
 ANSIBLE_MCP_EXTRA_INVENTORY_DIRS='["/etc/ansible", "/srv/inventories"]'
 ```
 
+## Where a provider may connect to
+
+The `opennebula` provider asks a cloud over the network. It may be configured
+only with an endpoint whose origin, meaning its scheme, host and port, is named
+in `ANSIBLE_MCP_PROVIDER_ENDPOINTS`. The session it sends is whichever
+environment variable the configuration points at, so without this a provider
+would be a way to post any variable of this process to any address
+(ADR-0017).
+
+```bash
+ANSIBLE_MCP_PROVIDER_ENDPOINTS='["https://cloud.example:2633"]'
+```
+
+The list is empty by default, which means no cloud provider can be used until
+the operator names a cloud. A provider configured with another endpoint is
+refused when it is added, and the refusal names the setting. A cloud whose
+certificate this process does not trust needs its CA in the trust store, or in
+the file `SSL_CERT_FILE` points at; no setting turns verification off.
+
 ## Provider credentials
 
 Credentials are never part of provider configuration. The configuration names
 the environment variable to read them from, and the value stays in the
-environment (ADR-0006):
+environment (ADR-0006). For `opennebula` the variable holds the session,
+`user:password` or a login token:
 
 ```json
-{"plugin_type": "yandex_cloud", "config": {"token_env": "YC_TOKEN", "folder_id": "b1g..."}}
+{"plugin_type": "opennebula", "config": {"endpoint": "https://cloud.example:2633/RPC2", "token_env": "ONE_SESSION", "name_prefix": "stand-"}}
 ```
 
 A value that looks like a credential is refused when the provider is added,

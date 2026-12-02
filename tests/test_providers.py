@@ -105,7 +105,7 @@ def test_a_file_that_disappears_after_validation_is_reported(tmp_path):
 def test_the_registry_knows_the_built_in_plugin():
     registry = ProviderRegistry(load_entry_points=False)
 
-    assert [plugin.plugin_type for plugin in registry.known_types()] == ["static"]
+    assert [plugin.plugin_type for plugin in registry.known_types()] == ["opennebula", "static"]
 
 
 def test_the_registry_refuses_an_unknown_type():
@@ -130,7 +130,7 @@ def test_a_broken_installed_plugin_does_not_break_the_registry(monkeypatch):
 
     registry = ProviderRegistry()
 
-    assert [plugin.plugin_type for plugin in registry.known_types()] == ["static"]
+    assert [plugin.plugin_type for plugin in registry.known_types()] == ["opennebula", "static"]
 
 
 async def test_adding_then_resolving_a_provider(providers):
@@ -214,7 +214,7 @@ def test_which_configuration_entries_look_like_secrets(key, value, expected):
 def test_the_plugin_types_are_listed_with_descriptions(providers):
     types = providers.plugin_types()
 
-    assert [plugin.plugin_type for plugin in types] == ["static"]
+    assert [plugin.plugin_type for plugin in types] == ["opennebula", "static"]
     assert "inventory" in types[0].description
 
 

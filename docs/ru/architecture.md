@@ -34,6 +34,7 @@ graph TB
     subgraph Providers["providers/"]
         Registry[ProviderRegistry<br/>встроенные + entry points]
         Static[StaticProvider]
+        Cloud[OpenNebulaProvider]
     end
 
     Data[(SQLite + /data<br/>задачи, плейбуки, провайдеры, аудит)]
@@ -52,6 +53,7 @@ graph TB
     TM --> Exec
     TM --> Redact
     Registry --> Static
+    Registry --> Cloud
     Exec --> Ansible
     TM --> Data
     Store --> Data
@@ -141,6 +143,14 @@ graph TB
 `ansible_mcp.providers`; сторонний плагин, который не импортируется,
 логируется и пропускается. `Providers` хранит конфигурацию, сообщает, какие
 провайдеры сейчас работоспособны, и раскрывает инвентарь по запросу.
+
+`StaticProvider` берёт инвентарь из конфигурации или разрешённого файла.
+`OpenNebulaProvider` спрашивает облако по XML-RPC, и только эндпоинт из
+разрешённых установкой (ADR-0017). Его `get_inventory` синхронный, как у всякого
+плагина; `Providers` запускает его в потоке, чтобы event loop оставался свободным,
+а `validate`, который выполняется в цикле, соединений не открывает. Сторонний
+плагин строится с обеими политиками: каталоги, откуда можно читать, и адреса, куда
+можно ходить.
 
 ## Как выглядит прогон
 

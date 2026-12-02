@@ -81,8 +81,9 @@ For a host installation, see [packaging](packaging/README.md).
 | `add_provider` / `list_providers` / `get_inventory` / `delete_provider` | Where an inventory comes from |
 
 A provider is a small plugin that produces an inventory: `static` ships built in,
-others register through the `ansible_mcp.providers` entry point group. Cloud
-providers are the next ones planned.
+and so does `opennebula`, which lists the running VMs of an OpenNebula cloud (the
+operator names the cloud in `ANSIBLE_MCP_PROVIDER_ENDPOINTS` first). Others
+register through the `ansible_mcp.providers` entry point group.
 
 ## The same thing with curl
 
@@ -200,7 +201,8 @@ Contributors, human or otherwise, start at [AGENTS.md](AGENTS.md).
 
 The core works: runs, cancellation, timeouts, recovery after a crash, playbook
 storage, providers, redaction, an audit trail, a checked token and both
-surfaces — MCP and REST. Not yet: cloud providers — see the roadmap.
+surfaces — MCP and REST. Cloud inventory: OpenNebula; other clouds are next, see
+the roadmap.
 
 ## License
 

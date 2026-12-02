@@ -108,8 +108,27 @@ add_provider(name="lab", plugin_type="static",
 `static` is built in and takes either `inventory` (the text) or `inventory_file`
 (a path, which must be inside a directory the server allows).
 
+`opennebula` is built in as well: the running VMs of an OpenNebula cloud.
+
+```
+add_provider(name="stand", plugin_type="opennebula",
+             config={"endpoint": "https://cloud.example:2633/RPC2",
+                     "token_env": "ONE_SESSION", "name_prefix": "stand-"})
+```
+
+`token_env` names the variable holding the session, `user:password` or a login
+token; `name_prefix` keeps the VMs of one stand. Only running VMs become hosts.
+The rest are listed in the group variable `opennebula_skipped`, so read it when
+a host the user expects is missing instead of concluding the VM does not exist.
+Two VMs that share a name make the provider refuse the inventory; narrow it with
+`name_prefix` rather than choosing one of them.
+
+The server refuses an `opennebula` provider whose endpoint the operator has not
+allowed, and the refusal names the setting to add. Pass that on; do not replace
+the provider with a static inventory unless the user asks for it.
+
 Never put a credential in `config`. Name the environment variable instead —
-`{"token_env": "YC_TOKEN"}` — and a value that looks like a secret is refused.
+`{"token_env": "ONE_SESSION"}` — and a value that looks like a secret is refused.
 
 ## What the server will not do
 
