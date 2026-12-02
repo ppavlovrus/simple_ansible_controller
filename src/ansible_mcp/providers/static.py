@@ -36,8 +36,14 @@ class StaticProvider:
         self,
         config: dict[str, Any],
         allowed_paths: Sequence[Path] = (),
+        *,
+        allowed_endpoints: Sequence[str] = (),
     ) -> None:
-        """Keep the configuration and the read policy; both are checked in validate()."""
+        """Keep the configuration and the read policy; both are checked in validate().
+
+        An inventory file has nothing to reach over the network, so
+        ``allowed_endpoints`` is taken for the contract's sake and not used.
+        """
         self._inline = config.get("inventory")
         self._path = config.get("inventory_file")
         self._allowed_paths = tuple(allowed_paths)

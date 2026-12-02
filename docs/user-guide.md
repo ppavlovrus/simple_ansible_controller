@@ -254,16 +254,38 @@ long playbook in an agent's context is rarely what was wanted.
 
 `add_provider`, `list_providers`, `get_inventory`, `delete_provider`.
 
-`static` is the built-in plugin: an inventory written into the configuration, or
-read from a file at run time. Other plugins register through the
-`ansible_mcp.providers` entry point group; cloud providers are planned, not
-built.
+`static` is one built-in plugin: an inventory written into the configuration, or
+read from a file at run time. `opennebula` is the other: the running virtual
+machines of an OpenNebula cloud, read through its XML-RPC API. Further plugins
+register through the `ansible_mcp.providers` entry point group.
+
+To use `opennebula`, the operator first names the cloud in
+`ANSIBLE_MCP_PROVIDER_ENDPOINTS`; a provider may connect only to an endpoint named
+there (ADR-0017). The session goes into an environment variable, and the
+configuration names that variable:
+
+```json
+{"endpoint": "https://cloud.example:2633/RPC2", "token_env": "ONE_SESSION", "name_prefix": "stand-"}
+```
+
+`token_env` names a variable holding the session, `user:password` or a login
+token. `name_prefix` is optional and keeps only the VMs whose names start with
+it, which is how one provider is kept to one stand. The inventory has one group,
+`opennebula`: a host per VM that is running and has an IPv4 address, named as the
+cloud names it, with `ansible_host` and a few `one_*` facts. A VM that is not
+running is not a host, because Ansible could not reach it, and is listed in the
+group variable `opennebula_skipped` instead: a stand that failed to boot shows up
+as that, not as missing. If two running VMs share a name, the provider refuses the
+inventory and names them: an inventory needs one host per name, so narrow it with
+`name_prefix`.
 
 `list_providers` says whether each one currently works, so a provider whose file
 has moved shows up with the problem rather than failing in the middle of a run.
+For a cloud provider, usable means configured correctly; whether the cloud
+accepts the session is learned from `get_inventory`, or at the start of a run.
 
 **Credentials never go in a provider's configuration.** Name the environment
-variable instead — `{"token_env": "YC_TOKEN"}` — and a value that looks like a
+variable instead — `{"token_env": "ONE_SESSION"}` — and a value that looks like a
 secret is refused outright.
 
 ### Check without running

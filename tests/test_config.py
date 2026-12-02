@@ -75,3 +75,17 @@ def test_a_blank_key_does_not_buy_a_public_bind(monkeypatch):
 
     with pytest.raises(RuntimeError, match="requires ANSIBLE_MCP_API_KEY"):
         ensure_safe_to_expose(Settings())
+
+
+def test_the_endpoints_a_provider_may_reach_are_named_by_the_operator(monkeypatch):
+    monkeypatch.setenv("ANSIBLE_MCP_PROVIDER_ENDPOINTS", '["https://one.example:2633"]')
+
+    assert Settings().provider_endpoints == ["https://one.example:2633"]
+
+
+def test_no_endpoint_is_reachable_by_a_provider_unless_the_operator_names_one(monkeypatch):
+    # The default is the safe one: a cloud provider is refused until the operator
+    # says which cloud it may talk to (ADR-0017).
+    monkeypatch.delenv("ANSIBLE_MCP_PROVIDER_ENDPOINTS", raising=False)
+
+    assert Settings().provider_endpoints == []

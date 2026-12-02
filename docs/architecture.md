@@ -34,6 +34,7 @@ graph TB
     subgraph Providers["providers/"]
         Registry[ProviderRegistry<br/>built-in + entry points]
         Static[StaticProvider]
+        Cloud[OpenNebulaProvider]
     end
 
     Data[(SQLite + /data<br/>tasks, playbooks, providers, audit)]
@@ -52,6 +53,7 @@ graph TB
     TM --> Exec
     TM --> Redact
     Registry --> Static
+    Registry --> Cloud
     Exec --> Ansible
     TM --> Data
     Store --> Data
@@ -140,6 +142,14 @@ built-in plugins and any published through the `ansible_mcp.providers` entry
 point group; a third-party plugin that fails to import is logged and skipped.
 `Providers` stores configuration, reports which providers currently work, and
 resolves an inventory on demand.
+
+`StaticProvider` reads its inventory from configuration or an allowed file.
+`OpenNebulaProvider` asks a cloud over XML-RPC, and only an endpoint the
+installation allows (ADR-0017). Its `get_inventory` is synchronous like every
+plugin's; `Providers` runs it in a thread so the event loop stays free, and
+`validate`, which runs on the loop, opens no connection. A third-party plugin is
+constructed with both policies: the directories it may read and the origins it
+may reach.
 
 ## What a run looks like
 

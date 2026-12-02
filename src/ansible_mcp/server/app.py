@@ -89,7 +89,10 @@ def build_application(settings: Settings) -> Application:
     audit = AuditLog(session_factory)
     providers = Providers(
         session_factory,
-        ProviderRegistry(settings.allowed_inventory_dirs),
+        ProviderRegistry(
+            settings.allowed_inventory_dirs,
+            allowed_endpoints=settings.provider_endpoints,
+        ),
     )
 
     @asynccontextmanager

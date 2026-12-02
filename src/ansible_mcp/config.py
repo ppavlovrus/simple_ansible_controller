@@ -41,6 +41,11 @@ class Settings(BaseSettings):
             ``inventories``, that a static provider may read inventory files
             from. Anything outside these is refused, so a provider cannot be
             pointed at an arbitrary file on the host.
+        provider_endpoints: the origins, as scheme://host[:port], that a cloud
+            provider may open a connection to. A provider configured with any
+            other endpoint is refused, so one cannot be pointed at an arbitrary
+            address and made to send a credential there (ADR-0017). Empty, the
+            default, means no cloud provider can be used.
         isolation: run every playbook inside a container instead of on this
             host. Off by default, because it needs a container runtime and
             ADR-0003 promises none. The operator turns it on; a run may choose
@@ -66,6 +71,7 @@ class Settings(BaseSettings):
     keep_artifacts_days: int | None = Field(default=None, gt=0)
     transport: Literal["stdio", "streamable-http"] = "stdio"
     extra_inventory_dirs: list[Path] = Field(default_factory=list)
+    provider_endpoints: list[str] = Field(default_factory=list)
     isolation: bool = False
     container_runtime: Literal["podman", "docker"] = "podman"
     execution_image: str | None = None
