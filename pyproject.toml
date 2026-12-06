@@ -38,13 +38,13 @@ packages = [{ include = "ansible_mcp", from = "src" }]
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^9.0.3"
-pytest-asyncio = "^1.4"
-ruff = "^0.16"
+pytest-asyncio = "^1.5"
+ruff = "^0.17"
 mypy = "^2.3"
 taskipy = "^1.13"
 pre-commit = "^4.0"
 types-pyyaml = "^6.0"
-httpx = "^0.28.1"
+httpx = "^0.29.0"
 
 [build-system]
 requires = ["poetry-core>=2.0"]
